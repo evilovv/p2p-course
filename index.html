@@ -1,0 +1,2363 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EVILOVV — курс по P2P-арбитражу</title>
+  <meta name="description" content="EVILOVV — курс по P2P-арбитражу и закрытое сообщество учеников. Связки, безопасность сделок, разборы и живой чат.">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* ============================================================
+       EVILOVV — чат для учеников курса по P2P-арбитражу
+       Стили наследуют тёмную тему, цвета и шрифты сайта.
+       ============================================================ */
+    .chat {
+      padding: 96px 0;
+      background: radial-gradient(ellipse at top, var(--bg-soft) 0%, var(--bg) 55%);
+      border-top: 1px solid var(--border);
+    }
+
+    .chat [hidden] {
+      display: none !important;
+    }
+
+    .chat__head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .chat__brand {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .chat__logo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      flex: 0 0 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-soft));
+      color: #fff;
+      font-size: 1.2rem;
+      box-shadow: 0 10px 30px rgba(108, 123, 255, 0.25);
+    }
+
+    .chat__title {
+      text-align: left;
+      margin-bottom: 6px;
+    }
+
+    .chat__subtitle {
+      color: var(--muted);
+      max-width: 640px;
+      font-size: 0.98rem;
+    }
+
+    .chat__online-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--muted);
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+
+    .chat__online-pill strong {
+      color: var(--text);
+    }
+
+    .chat__dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.12);
+      flex: 0 0 8px;
+    }
+
+    .chat__dot--off {
+      background: #64748b;
+      box-shadow: 0 0 0 4px rgba(100, 116, 139, 0.12);
+    }
+
+    .chat__shell {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      height: 600px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--card);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+    }
+
+    .chat__sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 20px;
+      background: var(--bg-soft);
+      border-right: 1px solid var(--border);
+      min-height: 0;
+    }
+
+    .chat__sidebar-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1.6px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .chat__online-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      min-height: 0;
+      padding-right: 4px;
+    }
+
+    .chat__online-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .chat__online-item span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .chat__online-item--me span:last-child {
+      color: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    .chat__online-empty {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .chat__sidebar-note {
+      margin-top: auto;
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.5;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    .chat__main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: var(--bg);
+    }
+
+    .chat__userbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .chat__userbar strong {
+      color: var(--accent-soft);
+    }
+
+    .chat__userbar strong[data-admin="true"] {
+      cursor: pointer;
+    }
+
+    .chat__userbar strong[data-admin="true"]:hover {
+      text-decoration: underline;
+      text-decoration-style: dotted;
+    }
+
+    .chat__userbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chat__name-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.8rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .chat__name-btn:hover {
+      color: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .chat__admin-badge {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(108, 123, 255, 0.14);
+      border: 1px solid rgba(108, 123, 255, 0.4);
+      color: var(--accent-soft);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .chat--admin .chat__admin-badge {
+      display: inline-flex;
+    }
+
+    .chat__join {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 24px;
+      gap: 10px;
+    }
+
+    .chat__join-logo {
+      width: 56px;
+      height: 56px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      background: rgba(108, 123, 255, 0.12);
+      border: 1px solid rgba(108, 123, 255, 0.35);
+      color: var(--accent-soft);
+      font-size: 1.4rem;
+      margin-bottom: 6px;
+    }
+
+    .chat__join h3 {
+      font-size: 1.3rem;
+      letter-spacing: -0.3px;
+    }
+
+    .chat__join p {
+      color: var(--muted);
+      max-width: 420px;
+      font-size: 0.95rem;
+    }
+
+    .chat__join-row {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      max-width: 460px;
+      margin-top: 8px;
+    }
+
+    .chat__join-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.98rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .chat__join-row input:focus {
+      border-color: var(--accent);
+    }
+
+    .chat__hint {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .chat__hint--error {
+      color: #fca5a5;
+    }
+
+    .chat__room {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .chat__messages {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scroll-behavior: smooth;
+      min-height: 0;
+    }
+
+    .chat__messages:empty::before {
+      content: "Сообщений пока нет. Напишите первым — начните знакомство с сообществом EVILOVV.";
+      margin: auto;
+      max-width: 320px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .chat__message {
+      position: relative;
+      align-self: flex-start;
+      max-width: min(78%, 620px);
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 14px 14px 14px 4px;
+      background: var(--bg-soft);
+      overflow-wrap: anywhere;
+    }
+
+    .chat__message--own {
+      align-self: flex-end;
+      border-color: transparent;
+      border-radius: 14px 14px 4px 14px;
+      background: linear-gradient(135deg, var(--accent), #5865e0);
+      color: #fff;
+    }
+
+    .chat__message-meta {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-size: 0.76rem;
+    }
+
+    .chat__message-name {
+      color: var(--accent-soft);
+      font-weight: 700;
+    }
+
+    .chat__message-name[data-admin="true"] {
+      cursor: pointer;
+    }
+
+    .chat__message-name[data-admin="true"]:hover {
+      text-decoration: underline;
+      text-decoration-style: dotted;
+    }
+
+    .chat__message--own .chat__message-name {
+      color: rgba(255, 255, 255, 0.95);
+    }
+
+    .chat__message-time {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chat__message--own .chat__message-time {
+      color: rgba(255, 255, 255, 0.68);
+    }
+
+    .chat__message-text {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .chat__delete {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      margin-left: 2px;
+      padding: 0;
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      border-radius: 50%;
+      background: rgba(248, 113, 113, 0.12);
+      color: #fca5a5;
+      font-size: 0.9rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .chat__delete:hover {
+      background: #ef4444;
+      color: #fff;
+    }
+
+    .chat--admin .chat__delete {
+      display: inline-flex;
+    }
+
+    .chat__status {
+      padding: 8px 18px;
+      border-top: 1px solid var(--border);
+      background: rgba(108, 123, 255, 0.08);
+      color: var(--accent-soft);
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+
+    .chat__status--error {
+      background: rgba(239, 68, 68, 0.1);
+      color: #fca5a5;
+    }
+
+    .chat__composer {
+      border-top: 1px solid var(--border);
+      background: var(--bg-soft);
+      padding: 12px 16px 14px;
+    }
+
+    .chat__composer textarea {
+      width: 100%;
+      min-height: 46px;
+      max-height: 120px;
+      resize: none;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.95rem;
+      line-height: 1.4;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .chat__composer textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .chat__composer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chat__counter {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chat__counter--limit {
+      color: #fca5a5;
+    }
+
+    .chat__composer-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chat__composer .btn {
+      padding: 8px 14px;
+      font-size: 0.86rem;
+    }
+
+    .chat__composer .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .chat__setup {
+      flex: 1;
+      overflow-y: auto;
+      padding: 36px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chat__setup-inner {
+      width: 100%;
+      max-width: 620px;
+    }
+
+    .chat__setup-icon {
+      width: 56px;
+      height: 56px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      background: rgba(108, 123, 255, 0.12);
+      border: 1px solid rgba(108, 123, 255, 0.35);
+      font-size: 1.5rem;
+      margin-bottom: 16px;
+    }
+
+    .chat__setup h3 {
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+    }
+
+    .chat__setup p,
+    .chat__setup li {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .chat__setup ol {
+      margin: 14px 0;
+      padding-left: 20px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .chat__setup a {
+      color: var(--accent-soft);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .chat__setup code {
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text);
+      font-size: 0.85em;
+    }
+
+    .chat__setup .btn {
+      margin-top: 16px;
+    }
+
+    .chat__setup-note {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem !important;
+    }
+
+    /* ---- Дополнения EVILOVV: локальный режим, набор текста и подсказки ---- */
+    .chat__link-btn {
+      display: inline;
+      margin-top: 8px;
+      padding: 0;
+      border: none;
+      background: none;
+      color: var(--accent-soft);
+      font: inherit;
+      font-size: 0.78rem;
+      text-align: left;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+    }
+
+    .chat__link-btn:hover {
+      color: var(--text);
+    }
+
+    .chat__typing {
+      min-height: 22px;
+      padding: 0 18px 6px;
+      color: var(--muted);
+      font-size: 0.8rem;
+      line-height: 1.4;
+      font-style: italic;
+    }
+
+    .chat__typing::before {
+      content: "•••";
+      display: inline-block;
+      margin-right: 6px;
+      color: var(--accent-soft);
+      font-style: normal;
+      letter-spacing: 1px;
+      animation: chat-typing-blink 1.2s infinite;
+    }
+
+    @keyframes chat-typing-blink {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 1; }
+    }
+
+    .chat__setup-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .chat__setup-actions .btn {
+      margin-top: 0;
+    }
+
+    .chat__message-time[title] {
+      cursor: help;
+    }
+
+    @media (max-width: 900px) {
+      .chat__shell {
+        grid-template-columns: 200px minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 780px) {
+      .chat {
+        padding: 64px 0;
+      }
+
+      .chat__head {
+        align-items: flex-start;
+      }
+
+      .chat__shell {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+
+      .chat__sidebar {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 14px 16px;
+        gap: 10px;
+      }
+
+      .chat__online-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 8px;
+        max-height: 92px;
+      }
+
+      .chat__online-item {
+        padding: 5px 10px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: var(--bg);
+        font-size: 0.82rem;
+      }
+
+      .chat__sidebar-note {
+        display: none;
+      }
+
+      .chat__main {
+        min-height: 520px;
+      }
+
+      .chat__messages {
+        padding: 16px;
+      }
+
+      .chat__message {
+        max-width: 88%;
+      }
+
+      .chat__join {
+        padding: 32px 18px;
+      }
+
+      .chat__join-row {
+        flex-direction: column;
+      }
+
+      .chat__join-row .btn {
+        width: 100%;
+      }
+
+      .chat__setup {
+        padding: 28px 18px;
+        justify-content: flex-start;
+      }
+
+      .chat__composer-row {
+        align-items: flex-start;
+      }
+
+      .chat__composer-actions {
+        width: 100%;
+      }
+
+      .chat__composer-actions .btn {
+        flex: 1;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .chat__brand {
+        gap: 12px;
+      }
+
+      .chat__logo {
+        width: 40px;
+        height: 40px;
+        flex-basis: 40px;
+        font-size: 1rem;
+      }
+
+      .chat__online-pill {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .chat__userbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .chat__main {
+        min-height: 540px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container header__inner">
+      <a href="#" class="logo">EVILOVV</a>
+      <nav class="nav" id="nav">
+        <a href="#features">Программа</a>
+        <a href="#pricing">Тарифы</a>
+        <a href="#testimonials">Отзывы</a>
+        <a href="#faq">FAQ</a>
+        <a href="#chat">Чат</a>
+      </nav>
+      <div class="header__actions">
+        <a href="#chat" class="btn btn--ghost">Войти в чат</a>
+        <a href="#cta" class="btn btn--primary">Записаться на курс</a>
+      </div>
+      <button class="burger" id="burger" aria-label="Меню">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero__inner">
+        <p class="hero__tag">Курс по P2P-арбитражу от EVILOVV</p>
+        <h1 class="hero__title">Освойте P2P-арбитраж и выйдите на стабильный доход</h1>
+        <p class="hero__subtitle">Пошаговый курс EVILOVV: связки, безопасные сделки, работа с биржами и банками, масштабирование. Практика, живые разборы и сообщество учеников.</p>
+        <div class="hero__actions">
+          <a href="#cta" class="btn btn--primary btn--lg">Начать обучение</a>
+          <a href="#features" class="btn btn--ghost btn--lg">Смотреть программу</a>
+        </div>
+        <p class="hero__hint">Доступ навсегда · обновления курса и чат учеников включены</p>
+        <div class="hero__mock">
+          <div class="mock mock--bar"></div>
+          <div class="mock mock--grid">
+            <div class="mock__cell"></div>
+            <div class="mock__cell"></div>
+            <div class="mock__cell"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="logos">
+      <div class="container">
+        <p class="logos__label">Ученики EVILOVV работают с</p>
+        <div class="logos__row">
+          <span>Binance P2P</span><span>Bybit P2P</span><span>OKX P2P</span><span>HTX</span><span>Bitget</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="features" id="features">
+      <div class="container">
+        <h2 class="section__title">Чему вы научитесь</h2>
+        <p class="section__lead">От первых сделок до системы, которая приносит доход каждый день.</p>
+        <div class="features__grid">
+          <article class="feature">
+            <div class="feature__icon">🔁</div>
+            <h3>Связки и стратегии</h3>
+            <p>Готовые схемы P2P-арбитража: внутрибиржевые и межбиржевые связки, работа с курсовыми разницами.</p>
+          </article>
+          <article class="feature">
+            <div class="feature__icon">🛡️</div>
+            <h3>Безопасность сделок</h3>
+            <p>Проверка контрагента, правильное оформление сделки и защита средств от споров и блокировок.</p>
+          </article>
+          <article class="feature">
+            <div class="feature__icon">🏦</div>
+            <h3>Биржи и лимиты</h3>
+            <p>Binance, Bybit, OKX и другие площадки: верификация, комиссии, лимиты и типичные ограничения.</p>
+          </article>
+          <article class="feature">
+            <div class="feature__icon">💳</div>
+            <h3>Банки и платежи</h3>
+            <p>Работа с картами и счетами, антифрод-правила, лимиты и легальные способы вывода.</p>
+          </article>
+          <article class="feature">
+            <div class="feature__icon">📈</div>
+            <h3>Масштабирование</h3>
+            <p>От одной связки до системы: учёт, реинвест, оборот и управление рисками.</p>
+          </article>
+          <article class="feature">
+            <div class="feature__icon">💬</div>
+            <h3>Разборы и поддержка</h3>
+            <p>Живые разборы сделок, ответы кураторов и закрытый чат учеников EVILOVV.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="pricing" id="pricing">
+      <div class="container">
+        <h2 class="section__title">Тарифы обучения</h2>
+        <p class="section__lead">Выберите формат — от самостоятельного старта до личного наставничества.</p>
+        <div class="pricing__grid">
+          <article class="plan">
+            <h3 class="plan__name">Старт</h3>
+            <p class="plan__price">4 900 ₽<span>/доступ</span></p>
+            <ul class="plan__list">
+              <li>Все уроки курса</li>
+              <li>Шаблоны и чек-листы сделок</li>
+              <li>Доступ к чату учеников</li>
+              <li>Обновления курса</li>
+            </ul>
+            <a href="#cta" class="btn btn--ghost">Выбрать «Старт»</a>
+          </article>
+          <article class="plan plan--popular">
+            <span class="plan__badge">Популярный</span>
+            <h3 class="plan__name">Практика</h3>
+            <p class="plan__price">14 900 ₽<span>/курс</span></p>
+            <ul class="plan__list">
+              <li>Всё из тарифа «Старт»</li>
+              <li>Разборы связок каждую неделю</li>
+              <li>Проверка домашних заданий</li>
+              <li>Ответы кураторов в чате</li>
+              <li>Сертификат EVILOVV</li>
+            </ul>
+            <a href="#cta" class="btn btn--primary">Выбрать «Практику»</a>
+          </article>
+          <article class="plan">
+            <h3 class="plan__name">Наставничество</h3>
+            <p class="plan__price">39 900 ₽<span>/курс</span></p>
+            <ul class="plan__list">
+              <li>Всё из тарифа «Практика»</li>
+              <li>Личный наставник</li>
+              <li>Созвон 1-на-1 каждую неделю</li>
+              <li>Помощь с первыми сделками</li>
+              <li>Приоритетная поддержка</li>
+            </ul>
+            <a href="#cta" class="btn btn--ghost">Выбрать наставничество</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="testimonials" id="testimonials">
+      <div class="container">
+        <h2 class="section__title">Что говорят ученики</h2>
+        <div class="testimonials__grid">
+          <figure class="quote">
+            <blockquote>«Пришёл с нуля. Через месяц сделал первую связку и закрыл сделку без потерь — помогли разборы в чате».</blockquote>
+            <figcaption>Мария Л., ученица потока EVILOVV</figcaption>
+          </figure>
+          <figure class="quote">
+            <blockquote>«Больше всего зашла система безопасности сделок. Теперь понимаю, как проверять контрагента и не ловить блокировки».</blockquote>
+            <figcaption>Дмитрий К., P2P-арбитражник</figcaption>
+          </figure>
+          <figure class="quote">
+            <blockquote>«Чат — отдельная ценность. Кураторы отвечают быстро, а связки разбирают на реальных сделках, а не в теории».</blockquote>
+            <figcaption>Анна С., участница «Практики»</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq" id="faq">
+      <div class="container">
+        <h2 class="section__title">Частые вопросы</h2>
+        <div class="faq__list">
+          <details class="faq__item">
+            <summary>Нужен ли опыт в арбитраже, чтобы начать?</summary>
+            <p>Нет. Курс начинается с базы: как устроен P2P, откуда берётся спред, как безопасно провести первую сделку. Дальше вы постепенно переходите к связкам и масштабированию.</p>
+          </details>
+          <details class="faq__item">
+            <summary>Сколько нужно стартового капитала?</summary>
+            <p>Для учебных сделок достаточно небольшой суммы — точный ориентир зависит от выбранной биржи и лимитов. На курсе есть отдельный урок про расчёт оборота и рисков под ваш бюджет.</p>
+          </details>
+          <details class="faq__item">
+            <summary>Как попасть в чат учеников EVILOVV?</summary>
+            <p>Чат открыт на этой странице в разделе «Чат EVILOVV». Введите ник — регистрация не нужна. После подключения Firebase сообщения синхронизируются у всех учеников в реальном времени.</p>
+          </details>
+          <details class="faq__item">
+            <summary>Остаётся ли доступ к материалам после курса?</summary>
+            <p>Да. Доступ к урокам и обновлениям остаётся навсегда, а чат учеников продолжает работать после окончания потока.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta" id="cta">
+      <div class="container cta__inner">
+        <h2>Начните зарабатывать на P2P-арбитраже</h2>
+        <p>Присоединяйтесь к EVILOVV сегодня — доступ к урокам, разборам связок и чату учеников откроется сразу после регистрации.</p>
+        <form class="cta__form" id="cta-form">
+          <input type="email" placeholder="Ваш email для доступа к курсу" required aria-label="Email">
+          <button type="submit" class="btn btn--primary">Получить доступ</button>
+        </form>
+        <p class="cta__hint">Доступ навсегда. Стартуем в ближайший поток.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         ЧАТ EVILOVV — сообщество учеников курса по P2P-арбитражу
+         ============================================================ -->
+    <section class="chat" id="chat" aria-labelledby="chat-title">
+      <div class="container">
+        <div class="chat__head">
+          <div class="chat__brand">
+            <span class="chat__logo" aria-hidden="true">◆</span>
+            <div>
+              <h2 class="section__title chat__title" id="chat-title">Чат EVILOVV</h2>
+              <p class="chat__subtitle">Сообщество учеников курса EVILOVV по P2P-арбитражу. Знакомьтесь, задавайте вопросы и делитесь опытом — сообщения появляются у всех в реальном времени.</p>
+            </div>
+          </div>
+          <div class="chat__online-pill" title="Участники, которые сейчас в чате">
+            <span class="chat__dot chat__dot--off" id="chat-connection-dot" aria-hidden="true"></span>
+            <span>Онлайн: <strong id="chat-online-count">0</strong></span>
+          </div>
+        </div>
+
+        <div class="chat__shell" id="chat-shell">
+          <aside class="chat__sidebar">
+            <h3 class="chat__sidebar-title">Кто сейчас онлайн</h3>
+            <ul class="chat__online-list" id="chat-online-list">
+              <li class="chat__online-empty">Пока никого нет</li>
+            </ul>
+            <p class="chat__sidebar-note" id="chat-sidebar-note">
+              <span id="chat-mode-label">Локальный режим: сообщения сохраняются в этом браузере и синхронизируются между открытыми вкладками.</span>
+              <br>
+              <button type="button" class="chat__link-btn" id="chat-open-setup">Подключить Firebase для общего чата</button>
+            </p>
+          </aside>
+
+          <div class="chat__main">
+            <div class="chat__userbar" id="chat-userbar" hidden>
+              <span>Вы вошли как <strong id="chat-current-name"></strong></span>
+              <div class="chat__userbar-actions">
+                <span class="chat__admin-badge" id="chat-admin-badge">Админ</span>
+                <button type="button" class="chat__name-btn" id="chat-change-name">Сменить ник</button>
+              </div>
+            </div>
+
+            <form class="chat__join" id="chat-join-form" hidden>
+              <div class="chat__join-logo" aria-hidden="true">◆</div>
+              <h3>Добро пожаловать в EVILOVV</h3>
+              <p>Представьтесь, чтобы участники курса знали, кто вы. Регистрация не нужна — только ник.</p>
+              <div class="chat__join-row">
+                <input type="text" id="chat-name-input" name="nickname" maxlength="20" placeholder="Например, Alex" autocomplete="nickname" aria-label="Ваш ник">
+                <button type="submit" class="btn btn--primary">Войти в чат</button>
+              </div>
+              <p class="chat__hint" id="chat-join-hint">Ник сохранится в этом браузере.</p>
+            </form>
+
+            <div class="chat__room" id="chat-room" hidden>
+              <div class="chat__messages" id="chat-messages" role="log" aria-live="polite" aria-label="Сообщения чата EVILOVV"></div>
+              <div class="chat__typing" id="chat-typing" role="status" aria-live="polite" hidden></div>
+              <div class="chat__status" id="chat-status" role="status" hidden></div>
+              <form class="chat__composer" id="chat-form">
+                <textarea id="chat-input" maxlength="500" rows="2" placeholder="Напишите сообщение... (Enter — отправить, Shift+Enter — новая строка)" aria-label="Текст сообщения"></textarea>
+                <div class="chat__composer-row">
+                  <span class="chat__counter"><span id="chat-counter">0</span>/500</span>
+                  <div class="chat__composer-actions">
+                    <button type="button" class="btn btn--ghost" id="chat-clear">Очистить поле</button>
+                    <button type="submit" class="btn btn--primary" id="chat-send">Отправить</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+            <div class="chat__setup" id="chat-setup" hidden>
+              <div class="chat__setup-inner">
+                <div class="chat__setup-icon" aria-hidden="true">⚙️</div>
+                <h3>Общий чат EVILOVV</h3>
+                <p id="chat-setup-text">Сейчас чат работает в локальном режиме. Чтобы сообщения появлялись у всех учеников в реальном времени, подключите Firebase Realtime Database. Это бесплатно и займёт пару минут.</p>
+                <ol>
+                  <li>Откройте <a href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer">console.firebase.google.com</a> и создайте проект с названием <strong>evilovv</strong>.</li>
+                  <li>В меню слева выберите <strong>Realtime Database</strong> и нажмите «Создать базу данных».</li>
+                  <li>Скопируйте конфиг веб-приложения и вставьте его в <code>firebaseConfig</code> в <code>index.html</code>.</li>
+                  <li>Обновите страницу — чат подключится автоматически.</li>
+                </ol>
+                <p class="chat__setup-note">Подробная инструкция и правила безопасности — в <code>README.md</code>, раздел «Как подключить чат EVILOVV». Пока Firebase не подключён, чат EVILOVV полностью работает в локальном режиме.</p>
+                <div class="chat__setup-actions">
+                  <button type="button" class="btn btn--ghost" id="chat-retry">Проверить подключение</button>
+                  <button type="button" class="btn btn--ghost" id="chat-setup-back">Вернуться в чат</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <a href="#" class="logo">EVILOVV</a>
+      <nav class="footer__nav">
+        <a href="#features">Программа</a>
+        <a href="#pricing">Тарифы</a>
+        <a href="#testimonials">Отзывы</a>
+        <a href="#faq">FAQ</a>
+        <a href="#chat">Чат</a>
+      </nav>
+      <p class="footer__copy">© 2026 EVILOVV. Все права защищены.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>
+    /* ==========================================================================
+       EVILOVV — ЧАТ ДЛЯ УЧЕНИКОВ КУРСА ПО P2P-АРБИТРАЖУ
+       Чистый JavaScript + Firebase Realtime Database (compat SDK через CDN).
+       Никаких сборщиков, npm и фреймворков.
+       ========================================================================== */
+
+    /* --------------------------------------------------------------------------
+       1. КОНФИГ FIREBASE
+       Проект в Firebase: evilovv
+       ЗАМЕНИТЕ НА СВОЙ КОНФИГ ИЗ КОНСОЛИ FIREBASE:
+       console.firebase.google.com → проект evilovv → ⚙️ Настройки проекта →
+       Ваши приложения → SDK setup and configuration → Config.
+       Пока в полях стоят заглушки «ВСТАВЬТЕ...», чат EVILOVV работает в
+       локальном режиме: сообщения сохраняются в браузере и синхронизируются
+       между вкладками. Ошибок в консоли нет, а инструкция по подключению
+       открывается кнопкой «Подключить Firebase для общего чата».
+       -------------------------------------------------------------------------- */
+    const firebaseConfig = {
+      apiKey: "ВСТАВЬТЕ_ВАШ_API_KEY",
+      authDomain: "evilovv.firebaseapp.com",
+      databaseURL: "ВСТАВЬТЕ_ВАШ_DATABASE_URL",
+      projectId: "evilovv",
+      storageBucket: "evilovv.appspot.com",
+      messagingSenderId: "ВСТАВЬТЕ_ВАШ_MESSAGING_SENDER_ID",
+      appId: "ВСТАВЬТЕ_ВАШ_APP_ID"
+    };
+
+    /* Ник администратора. Войдите под этим ником, чтобы модерировать чат. */
+    const ADMIN_NAME = "evilovv";
+
+    const FIREBASE_VERSION = "10.12.2";
+    const FIREBASE_APP_URL = "https://www.gstatic.com/firebasejs/" + FIREBASE_VERSION + "/firebase-app-compat.js";
+    const FIREBASE_DB_URL = "https://www.gstatic.com/firebasejs/" + FIREBASE_VERSION + "/firebase-database-compat.js";
+
+    /* Название проекта EVILOVV в Firebase — ветка evilovv/chat */
+    const CHAT_ROOT = "evilovv/chat";
+    const NAME_KEY = "evilovv_chat_name";
+    const NAME_SESSION_KEY = "evilovv_chat_name_tab";
+    const MAX_MESSAGE_LENGTH = 500;
+    const SEND_COOLDOWN_MS = 5000;
+
+    /* Локальный режим EVILOVV: работает сразу, без настройки.
+       Сообщения хранятся в localStorage и синхронизируются между вкладками
+       через BroadcastChannel. Если Firebase настроен — используется он. */
+    const LOCAL_MESSAGES_KEY = "evilovv_chat_messages_v1";
+    const LOCAL_PRESENCE_KEY = "evilovv_chat_presence_v1";
+    const LOCAL_CHANNEL_NAME = "evilovv_chat_realtime_v1";
+    const PRESENCE_HEARTBEAT_MS = 15000;
+    const PRESENCE_TTL_MS = 45000;
+    const TYPING_TTL_MS = 3000;
+    const TYPING_BROADCAST_MS = 1200;
+    const MAX_LOCAL_MESSAGES = 200;
+
+    /* Незначительный фильтр грубых слов: заменяем найденные слова звёздочками. */
+    const BAD_WORDS_RE = /(?<![\p{L}\p{N}])(?:ху[йяеё][а-яё]*|пизд[а-яё]*|бля[а-яё]*|еб[а-яё]+|сук[аи]|мудак[а-яё]*|мраз[а-яё]*|пид[оа]р[а-яё]*|гандон[а-яё]*|говн[а-яё]*|дерьм[а-яё]*|залуп[а-яё]*|у[её]б[а-яё]*|долбо[её]б[а-яё]*|жоп[а-яё]*|нахуй|охуе[а-яё]*|хер[а-яё]*|срат[а-яё]*)(?![\p{L}\p{N}])/giu;
+
+    const chat = {
+      name: "",
+      uid: "",
+      adminMode: false,
+      ready: false,
+      configured: false,
+      connecting: false,
+      mode: "local",
+      localReady: false,
+      localChannel: null,
+      localPresenceTimer: null,
+      typingTimer: null,
+      lastTypingAt: 0,
+      lastSentAt: 0,
+      cooldownTimer: null,
+      statusTimer: null,
+      db: null,
+      messagesRoot: null,
+      messagesQuery: null,
+      presenceRef: null,
+      typingRef: null,
+      messageEls: new Map(),
+      online: {},
+      typing: {}
+    };
+
+    const els = {};
+
+    function collectEls() {
+      els.shell = document.getElementById("chat-shell");
+      els.join = document.getElementById("chat-join-form");
+      els.joinInput = document.getElementById("chat-name-input");
+      els.joinHint = document.getElementById("chat-join-hint");
+      els.userbar = document.getElementById("chat-userbar");
+      els.currentName = document.getElementById("chat-current-name");
+      els.changeName = document.getElementById("chat-change-name");
+      els.room = document.getElementById("chat-room");
+      els.messages = document.getElementById("chat-messages");
+      els.status = document.getElementById("chat-status");
+      els.form = document.getElementById("chat-form");
+      els.input = document.getElementById("chat-input");
+      els.counter = document.getElementById("chat-counter");
+      els.clear = document.getElementById("chat-clear");
+      els.send = document.getElementById("chat-send");
+      els.onlineList = document.getElementById("chat-online-list");
+      els.onlineCount = document.getElementById("chat-online-count");
+      els.connectionDot = document.getElementById("chat-connection-dot");
+      els.setup = document.getElementById("chat-setup");
+      els.setupText = document.getElementById("chat-setup-text");
+      els.retry = document.getElementById("chat-retry");
+      els.setupBack = document.getElementById("chat-setup-back");
+      els.openSetup = document.getElementById("chat-open-setup");
+      els.modeLabel = document.getElementById("chat-mode-label");
+      els.typing = document.getElementById("chat-typing");
+    }
+
+    function safeGet(storage, key) {
+      try {
+        return storage.getItem(key);
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function safeSet(storage, key, value) {
+      try {
+        storage.setItem(key, value);
+      } catch (error) {
+        /* localStorage может быть недоступен в приватном режиме — чат продолжит работать. */
+      }
+    }
+
+    function safeRemove(storage, key) {
+      try {
+        storage.removeItem(key);
+      } catch (error) {
+        /* ignore */
+      }
+    }
+
+    function readJson(storage, key, fallback) {
+      const raw = safeGet(storage, key);
+      if (!raw) {
+        return fallback;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object" ? parsed : fallback;
+      } catch (error) {
+        return fallback;
+      }
+    }
+
+    function writeJson(storage, key, value) {
+      try {
+        storage.setItem(key, JSON.stringify(value));
+      } catch (error) {
+        /* Квота localStorage или приватный режим — чат продолжит работать в памяти. */
+      }
+    }
+
+    function getStoredName() {
+      const fromSession = safeGet(sessionStorage, NAME_SESSION_KEY);
+      if (fromSession && fromSession.trim()) {
+        return fromSession.trim();
+      }
+      const fromLocal = safeGet(localStorage, NAME_KEY);
+      return fromLocal && fromLocal.trim() ? fromLocal.trim() : "";
+    }
+
+    function saveStoredName(name) {
+      safeSet(localStorage, NAME_KEY, name);
+      safeSet(sessionStorage, NAME_SESSION_KEY, name);
+    }
+
+    function clearStoredName() {
+      safeRemove(localStorage, NAME_KEY);
+      safeRemove(sessionStorage, NAME_SESSION_KEY);
+    }
+
+    function createUid() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
+      }
+      return "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    }
+
+    function isFirebaseConfigured() {
+      const apiKey = String(firebaseConfig.apiKey || "");
+      const databaseURL = String(firebaseConfig.databaseURL || "");
+      return Boolean(
+        apiKey &&
+        databaseURL &&
+        !/ВСТАВЬТЕ|YOUR_|PASTE|xxx/i.test(apiKey + databaseURL)
+      );
+    }
+
+    function filterProfanity(text) {
+      return String(text).replace(BAD_WORDS_RE, function (match) {
+        return "*".repeat(match.length);
+      });
+    }
+
+    function formatTime(value) {
+      const date = typeof value === "number" ? new Date(value) : new Date();
+      if (isNaN(date.getTime())) {
+        return "--:--";
+      }
+      return String(date.getHours()).padStart(2, "0") + ":" + String(date.getMinutes()).padStart(2, "0");
+    }
+
+    function getServerTimestamp() {
+      if (typeof firebase !== "undefined" && firebase.database && firebase.database.ServerValue) {
+        return firebase.database.ServerValue.TIMESTAMP;
+      }
+      return Date.now();
+    }
+
+    function setStatus(message, type, timeout) {
+      if (!els.status) {
+        return;
+      }
+      if (chat.statusTimer) {
+        clearTimeout(chat.statusTimer);
+        chat.statusTimer = null;
+      }
+      if (!message) {
+        els.status.hidden = true;
+        els.status.textContent = "";
+        els.status.classList.remove("chat__status--error");
+        return;
+      }
+      els.status.hidden = false;
+      els.status.textContent = message;
+      els.status.classList.toggle("chat__status--error", type === "error");
+      if (timeout !== 0) {
+        chat.statusTimer = setTimeout(function () {
+          els.status.hidden = true;
+          els.status.textContent = "";
+          els.status.classList.remove("chat__status--error");
+        }, timeout || 4500);
+      }
+    }
+
+    function setJoinHint(message, isError) {
+      if (!els.joinHint) {
+        return;
+      }
+      els.joinHint.textContent = message;
+      els.joinHint.classList.toggle("chat__hint--error", Boolean(isError));
+    }
+
+    function updateConnection(connected) {
+      if (!els.connectionDot) {
+        return;
+      }
+      els.connectionDot.classList.toggle("chat__dot--off", !connected);
+    }
+
+    function setChatMode(mode) {
+      chat.mode = mode;
+      if (els.modeLabel) {
+        els.modeLabel.textContent = mode === "firebase"
+          ? "Общий чат: сообщения синхронизируются у всех учеников EVILOVV в реальном времени."
+          : "Локальный режим: сообщения сохраняются в этом браузере и синхронизируются между открытыми вкладками.";
+      }
+      if (els.openSetup) {
+        els.openSetup.hidden = mode === "firebase";
+        els.openSetup.textContent = chat.configured
+          ? "Проверить подключение Firebase"
+          : "Подключить Firebase для общего чата";
+      }
+    }
+
+    function loadLocalMessages() {
+      return readJson(localStorage, LOCAL_MESSAGES_KEY, {});
+    }
+
+    function saveLocalMessages(messages) {
+      writeJson(localStorage, LOCAL_MESSAGES_KEY, messages);
+    }
+
+    function pruneLocalMessages(messages) {
+      const ids = Object.keys(messages);
+      if (ids.length <= MAX_LOCAL_MESSAGES) {
+        return messages;
+      }
+      ids.sort(function (a, b) {
+        return Number(messages[a] && messages[a].ts || 0) - Number(messages[b] && messages[b].ts || 0);
+      });
+      ids.slice(0, ids.length - MAX_LOCAL_MESSAGES).forEach(function (id) {
+        delete messages[id];
+      });
+      return messages;
+    }
+
+    function createMessageId() {
+      return chat.uid + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+    }
+
+    function broadcastLocal(type, payload) {
+      if (!chat.localChannel) {
+        return;
+      }
+      try {
+        chat.localChannel.postMessage(Object.assign({ type: type }, payload || {}));
+      } catch (error) {
+        /* BroadcastChannel может быть недоступен — останется синхронизация через storage. */
+      }
+    }
+
+    function loadLocalPresence() {
+      const data = readJson(localStorage, LOCAL_PRESENCE_KEY, {});
+      const now = Date.now();
+      const presence = {};
+      Object.keys(data).forEach(function (key) {
+        const item = data[key];
+        if (item && item.name && now - Number(item.at || 0) < PRESENCE_TTL_MS) {
+          presence[key] = item;
+        }
+      });
+      return presence;
+    }
+
+    function saveLocalPresence(presence) {
+      writeJson(localStorage, LOCAL_PRESENCE_KEY, presence);
+    }
+
+    function publishLocalPresence() {
+      if (!chat.name || !chat.localReady) {
+        return;
+      }
+      const presence = loadLocalPresence();
+      const item = { name: chat.name, at: Date.now() };
+      presence[chat.uid] = item;
+      saveLocalPresence(presence);
+      chat.online = presence;
+      renderOnline();
+      broadcastLocal("presence", { uid: chat.uid, name: chat.name, at: item.at });
+    }
+
+    function refreshLocalPresence() {
+      if (chat.mode !== "local") {
+        return;
+      }
+      chat.online = loadLocalPresence();
+      renderOnline();
+    }
+
+    function removeLocalPresence() {
+      if (!chat.localReady) {
+        return;
+      }
+      const presence = loadLocalPresence();
+      if (presence[chat.uid]) {
+        delete presence[chat.uid];
+      }
+      saveLocalPresence(presence);
+      chat.online = presence;
+      renderOnline();
+      broadcastLocal("presence", { uid: chat.uid, remove: true });
+    }
+
+    function syncLocalMessages() {
+      if (chat.mode !== "local" || !els.messages) {
+        return;
+      }
+      const messages = loadLocalMessages();
+      const ids = Object.keys(messages).sort(function (a, b) {
+        return Number(messages[a] && messages[a].ts || 0) - Number(messages[b] && messages[b].ts || 0);
+      });
+
+      ids.forEach(function (id) {
+        const message = messages[id];
+        if (!message) {
+          return;
+        }
+        if (chat.messageEls.has(id)) {
+          updateMessage(id, message);
+        } else {
+          renderMessage(id, message);
+        }
+      });
+
+      Array.from(chat.messageEls.keys()).forEach(function (id) {
+        if (!messages[id]) {
+          removeMessage(id);
+        }
+      });
+    }
+
+    function handleStorageEvent(event) {
+      if (!chat.localReady) {
+        return;
+      }
+      if (event.key === LOCAL_MESSAGES_KEY) {
+        syncLocalMessages();
+      }
+      if (event.key === LOCAL_PRESENCE_KEY || event.key === null) {
+        refreshLocalPresence();
+      }
+    }
+
+    function handleLocalBroadcast(event) {
+      const data = event.data || {};
+      if (data.type === "message" && data.id && data.message) {
+        if (chat.messageEls.has(data.id)) {
+          updateMessage(data.id, data.message);
+        } else {
+          renderMessage(data.id, data.message);
+        }
+        return;
+      }
+      if (data.type === "message-removed" && data.id) {
+        removeMessage(data.id);
+        return;
+      }
+      if (data.type === "presence") {
+        refreshLocalPresence();
+        return;
+      }
+      if (data.type === "typing") {
+        registerTyping(data);
+        return;
+      }
+      if (data.type === "typing-stop" && data.uid && chat.typing[data.uid]) {
+        delete chat.typing[data.uid];
+        renderTyping();
+      }
+    }
+
+    function handlePageHide() {
+      if (chat.mode === "local") {
+        removeLocalPresence();
+      } else if (chat.typingRef) {
+        chat.typingRef.remove();
+      }
+    }
+
+    function registerTyping(data) {
+      if (!data || !data.uid || !data.name || data.uid === chat.uid) {
+        return;
+      }
+      const at = Number(data.at) || Date.now();
+      if (Date.now() - at > TYPING_TTL_MS) {
+        return;
+      }
+      chat.typing[data.uid] = { name: String(data.name), at: at };
+      renderTyping();
+    }
+
+    function renderTyping() {
+      if (!els.typing) {
+        return;
+      }
+      const now = Date.now();
+      const names = [];
+      Object.keys(chat.typing).forEach(function (key) {
+        const item = chat.typing[key];
+        if (!item || now - Number(item.at || 0) > TYPING_TTL_MS) {
+          delete chat.typing[key];
+          return;
+        }
+        if (item.name) {
+          names.push(item.name);
+        }
+      });
+
+      const unique = Array.from(new Set(names));
+      if (!unique.length) {
+        els.typing.hidden = true;
+        els.typing.textContent = "";
+        return;
+      }
+
+      let text;
+      if (unique.length === 1) {
+        text = unique[0] + " печатает…";
+      } else {
+        text = unique.slice(0, 2).join(", ");
+        if (unique.length > 2) {
+          text += " и ещё " + (unique.length - 2);
+        }
+        text += " печатают…";
+      }
+      els.typing.hidden = false;
+      els.typing.textContent = text;
+    }
+
+    function notifyTyping() {
+      if (!chat.name || !chat.ready || !els.input) {
+        return;
+      }
+      if (!els.input.value.trim()) {
+        stopTyping();
+        return;
+      }
+      const now = Date.now();
+      if (now - chat.lastTypingAt < TYPING_BROADCAST_MS) {
+        return;
+      }
+      chat.lastTypingAt = now;
+      if (chat.mode === "firebase" && chat.typingRef) {
+        chat.typingRef.set({ name: chat.name, at: now }).catch(function () {
+          /* Набор текста — необязательная функция, ошибку не показываем. */
+        });
+      } else {
+        broadcastLocal("typing", { uid: chat.uid, name: chat.name, at: now });
+      }
+    }
+
+    function stopTyping() {
+      chat.lastTypingAt = 0;
+      if (chat.mode === "firebase" && chat.typingRef) {
+        chat.typingRef.remove().catch(function () {
+          /* ignore */
+        });
+      } else {
+        broadcastLocal("typing-stop", { uid: chat.uid });
+      }
+    }
+
+    function startLocalMode(message) {
+      if (chat.localReady) {
+        if (message) {
+          setStatus(message, "info", 8000);
+        }
+        return;
+      }
+
+      chat.localReady = true;
+      chat.ready = true;
+      setChatMode("local");
+      updateConnection(true);
+
+      window.addEventListener("storage", handleStorageEvent);
+      window.addEventListener("pagehide", handlePageHide);
+
+      if (typeof window.BroadcastChannel === "function") {
+        try {
+          chat.localChannel = new BroadcastChannel(LOCAL_CHANNEL_NAME);
+          chat.localChannel.addEventListener("message", handleLocalBroadcast);
+        } catch (error) {
+          chat.localChannel = null;
+        }
+      }
+
+      syncLocalMessages();
+      refreshLocalPresence();
+      if (chat.name) {
+        publishLocalPresence();
+      }
+
+      chat.localPresenceTimer = window.setInterval(publishLocalPresence, PRESENCE_HEARTBEAT_MS);
+
+      if (message) {
+        setStatus(message, "info", 8000);
+      }
+    }
+
+    function stopLocalMode() {
+      if (chat.localPresenceTimer) {
+        clearInterval(chat.localPresenceTimer);
+        chat.localPresenceTimer = null;
+      }
+      if (chat.localChannel) {
+        try {
+          chat.localChannel.close();
+        } catch (error) {
+          /* ignore */
+        }
+        chat.localChannel = null;
+      }
+      window.removeEventListener("storage", handleStorageEvent);
+      window.removeEventListener("pagehide", handlePageHide);
+      removeLocalPresence();
+      chat.localReady = false;
+      chat.typing = {};
+      renderTyping();
+    }
+
+    function renderOnline() {
+      if (!els.onlineList) {
+        return;
+      }
+      const names = [];
+      Object.keys(chat.online).forEach(function (key) {
+        const item = chat.online[key];
+        if (!item || !item.name) {
+          return;
+        }
+        const name = String(item.name);
+        const duplicate = names.some(function (existing) {
+          return existing.toLowerCase() === name.toLowerCase();
+        });
+        if (!duplicate) {
+          names.push(name);
+        }
+      });
+      names.sort(function (a, b) {
+        return a.localeCompare(b, "ru");
+      });
+
+      els.onlineList.textContent = "";
+      if (!names.length) {
+        const empty = document.createElement("li");
+        empty.className = "chat__online-empty";
+        empty.textContent = "Пока никого нет";
+        els.onlineList.appendChild(empty);
+      } else {
+        names.forEach(function (name) {
+          const item = document.createElement("li");
+          item.className = "chat__online-item";
+          if (chat.name && name.toLowerCase() === chat.name.toLowerCase()) {
+            item.classList.add("chat__online-item--me");
+          }
+          const dot = document.createElement("span");
+          dot.className = "chat__dot";
+          dot.setAttribute("aria-hidden", "true");
+          const label = document.createElement("span");
+          label.textContent = name;
+          item.append(dot, label);
+          els.onlineList.appendChild(item);
+        });
+      }
+      if (els.onlineCount) {
+        els.onlineCount.textContent = String(names.length);
+      }
+    }
+
+    function renderCurrentUser() {
+      if (els.currentName) {
+        els.currentName.textContent = chat.name || "";
+        const isAdmin = chat.name === ADMIN_NAME;
+        els.currentName.dataset.admin = isAdmin ? "true" : "false";
+        els.currentName.title = isAdmin ? "Двойной клик — включить/выключить режим администратора" : "";
+      }
+      if (els.shell) {
+        els.shell.classList.toggle("chat--admin", chat.adminMode && chat.name === ADMIN_NAME);
+      }
+    }
+
+    function showJoin() {
+      if (!els.join || !els.room) {
+        return;
+      }
+      els.join.hidden = false;
+      els.room.hidden = true;
+      if (els.userbar) {
+        els.userbar.hidden = true;
+      }
+      if (els.setup) {
+        els.setup.hidden = true;
+      }
+      if (els.joinInput) {
+        els.joinInput.value = chat.name || getStoredName();
+        setTimeout(function () {
+          els.joinInput.focus();
+        }, 50);
+      }
+      setJoinHint("Ник сохранится в этом браузере.", false);
+    }
+
+    function showRoom() {
+      if (!els.join || !els.room) {
+        return;
+      }
+      els.join.hidden = true;
+      els.room.hidden = false;
+      if (els.userbar) {
+        els.userbar.hidden = false;
+      }
+      if (els.setup) {
+        els.setup.hidden = true;
+      }
+      renderCurrentUser();
+      setStatus("");
+      scrollToBottom();
+      if (els.input) {
+        setTimeout(function () {
+          els.input.focus();
+        }, 50);
+      }
+    }
+
+    function showSetup(message) {
+      if (els.join) {
+        els.join.hidden = true;
+      }
+      if (els.room) {
+        els.room.hidden = true;
+      }
+      if (els.userbar) {
+        els.userbar.hidden = true;
+      }
+      if (els.setup) {
+        els.setup.hidden = false;
+      }
+      if (els.setupText && message) {
+        els.setupText.textContent = message;
+      }
+      if (chat.mode === "local") {
+        updateConnection(true);
+      } else {
+        updateConnection(false);
+        chat.online = {};
+        renderOnline();
+      }
+    }
+
+    function setAdminMode(enabled) {
+      if (chat.name !== ADMIN_NAME) {
+        return;
+      }
+      chat.adminMode = Boolean(enabled);
+      renderCurrentUser();
+      if (chat.adminMode) {
+        setStatus("Режим администратора включён. Нажмите × у сообщения, чтобы удалить его. Двойной клик по своему имени выключит режим.", "info", 7000);
+      } else {
+        setStatus("Режим администратора выключен.", "info", 3000);
+      }
+    }
+
+    function handleChangeName() {
+      if (chat.adminMode) {
+        setAdminMode(false);
+      }
+      stopTyping();
+      clearPresence();
+      chat.name = "";
+      clearStoredName();
+      renderCurrentUser();
+      if (els.input) {
+        els.input.value = "";
+      }
+      updateCounter();
+      chat.lastSentAt = 0;
+      stopCooldown();
+      setStatus("");
+      showJoin();
+    }
+
+    function handleNameSubmit(event) {
+      event.preventDefault();
+      if (!els.joinInput) {
+        return;
+      }
+      const name = els.joinInput.value.trim().replace(/\s+/g, " ");
+      if (name.length < 2) {
+        setJoinHint("Ник должен быть не короче 2 символов.", true);
+        els.joinInput.focus();
+        return;
+      }
+      if (name.length > 20) {
+        setJoinHint("Ник должен быть не длиннее 20 символов.", true);
+        els.joinInput.focus();
+        return;
+      }
+      if (/[\u0000-\u001f\u007f]/.test(name)) {
+        setJoinHint("Ник содержит недопустимые символы.", true);
+        els.joinInput.focus();
+        return;
+      }
+      saveStoredName(name);
+      enterChat(name);
+    }
+
+    function enterChat(name) {
+      chat.name = name;
+      saveStoredName(name);
+      renderCurrentUser();
+      showRoom();
+      if (chat.mode === "local") {
+        publishLocalPresence();
+        refreshLocalPresence();
+        return;
+      }
+      if (chat.configured) {
+        connectFirebase();
+      }
+    }
+
+    function loadScriptOnce(src) {
+      return new Promise(function (resolve, reject) {
+        const existing = document.querySelector('script[data-firebase-src="' + src + '"]');
+        if (existing) {
+          if (existing.dataset.loaded === "true") {
+            resolve();
+            return;
+          }
+          existing.addEventListener("load", function () {
+            resolve();
+          }, { once: true });
+          existing.addEventListener("error", function () {
+            existing.remove();
+            reject(new Error("Не удалось загрузить Firebase SDK"));
+          }, { once: true });
+          return;
+        }
+
+        const script = document.createElement("script");
+        script.src = src;
+        script.async = true;
+        script.dataset.firebaseSrc = src;
+        script.addEventListener("load", function () {
+          script.dataset.loaded = "true";
+          resolve();
+        }, { once: true });
+        script.addEventListener("error", function () {
+          script.remove();
+          reject(new Error("Не удалось загрузить Firebase SDK"));
+        }, { once: true });
+        document.head.appendChild(script);
+      });
+    }
+
+    async function loadFirebaseSdk() {
+      if (typeof window.firebase === "undefined") {
+        await loadScriptOnce(FIREBASE_APP_URL);
+      }
+      if (!window.firebase || !window.firebase.database) {
+        await loadScriptOnce(FIREBASE_DB_URL);
+      }
+    }
+
+    async function connectFirebase() {
+      if (!chat.configured) {
+        startLocalMode();
+        return;
+      }
+      if (chat.ready && chat.mode === "firebase") {
+        publishPresence();
+        return;
+      }
+      if (chat.connecting) {
+        return;
+      }
+
+      chat.connecting = true;
+      try {
+        await loadFirebaseSdk();
+        if (!window.firebase) {
+          throw new Error("Firebase SDK недоступен");
+        }
+
+        const appName = "evilovv";
+        const existingApp = firebase.apps.find(function (app) {
+          return app.name === appName;
+        });
+        const app = existingApp || firebase.initializeApp(firebaseConfig, appName);
+        chat.db = app.database();
+        chat.messagesRoot = chat.db.ref(CHAT_ROOT + "/messages");
+        chat.messagesQuery = chat.messagesRoot.limitToLast(200);
+        bindFirebase();
+        stopLocalMode();
+        setChatMode("firebase");
+        chat.ready = true;
+        publishPresence();
+      } catch (error) {
+        chat.connecting = false;
+        startLocalMode();
+        if (chat.name) {
+          showRoom();
+        } else {
+          showJoin();
+        }
+        setStatus("Не удалось подключиться к Firebase. Чат EVILOVV работает в локальном режиме: сообщения сохраняются в браузере и синхронизируются между вкладками.", "info", 8000);
+        return;
+      }
+      chat.connecting = false;
+    }
+
+    function bindFirebase() {
+      const onError = function () {
+        setStatus("Не удалось загрузить данные чата. Проверьте правила Realtime Database.", "error", 0);
+      };
+
+      chat.messagesQuery.on("child_added", function (snapshot) {
+        renderMessage(snapshot.key, snapshot.val());
+      }, onError);
+
+      chat.messagesQuery.on("child_changed", function (snapshot) {
+        updateMessage(snapshot.key, snapshot.val());
+      }, onError);
+
+      chat.messagesQuery.on("child_removed", function (snapshot) {
+        removeMessage(snapshot.key);
+      }, onError);
+
+      chat.presenceRef = chat.db.ref(CHAT_ROOT + "/presence/" + chat.uid);
+      chat.typingRef = chat.db.ref(CHAT_ROOT + "/typing/" + chat.uid);
+      chat.typingRef.onDisconnect().remove();
+
+      chat.db.ref(CHAT_ROOT + "/presence").on("value", function (snapshot) {
+        chat.online = snapshot.val() || {};
+        renderOnline();
+      }, onError);
+
+      chat.db.ref(CHAT_ROOT + "/typing").on("value", function (snapshot) {
+        const data = snapshot.val() || {};
+        chat.typing = {};
+        Object.keys(data).forEach(function (key) {
+          const item = data[key];
+          if (key !== chat.uid && item && item.name) {
+            chat.typing[key] = { name: String(item.name), at: Number(item.at) || Date.now() };
+          }
+        });
+        renderTyping();
+      }, onError);
+
+      chat.db.ref(".info/connected").on("value", function (snapshot) {
+        const connected = snapshot.val() === true;
+        updateConnection(connected);
+        if (connected) {
+          publishPresence();
+        }
+      });
+    }
+
+    function publishPresence() {
+      if (!chat.ready || !chat.presenceRef || !chat.name) {
+        return;
+      }
+      chat.presenceRef.onDisconnect().remove();
+      chat.presenceRef.set({
+        name: chat.name,
+        at: Date.now()
+      }).catch(function () {
+        setStatus("Не удалось обновить статус «онлайн». Проверьте правила Realtime Database.", "error");
+      });
+    }
+
+    function clearPresence() {
+      if (chat.mode === "local") {
+        removeLocalPresence();
+        stopTyping();
+        return;
+      }
+      if (!chat.presenceRef) {
+        return;
+      }
+      chat.presenceRef.onDisconnect().cancel();
+      chat.presenceRef.remove();
+      if (chat.typingRef) {
+        chat.typingRef.remove();
+      }
+    }
+
+    function applyMessageTime(element, value) {
+      element.textContent = formatTime(value);
+      const date = typeof value === "number" ? new Date(value) : null;
+      if (date && !isNaN(date.getTime())) {
+        element.dateTime = date.toISOString();
+        element.title = date.toLocaleString("ru-RU", {
+          day: "2-digit",
+          month: "long",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      } else {
+        element.removeAttribute("datetime");
+        element.removeAttribute("title");
+      }
+    }
+
+    function renderMessage(key, message) {
+      if (!els.messages || !message || typeof message.text !== "string" || !message.text.trim()) {
+        return;
+      }
+      if (chat.messageEls.has(key)) {
+        return;
+      }
+
+      const own = message.name === chat.name;
+      const article = document.createElement("article");
+      article.className = "chat__message" + (own ? " chat__message--own" : "");
+      article.dataset.id = key;
+
+      const meta = document.createElement("div");
+      meta.className = "chat__message-meta";
+
+      const nameEl = document.createElement("span");
+      nameEl.className = "chat__message-name";
+      nameEl.textContent = filterProfanity(String(message.name || "Гость"));
+      if (own && chat.name === ADMIN_NAME) {
+        nameEl.dataset.admin = "true";
+        nameEl.title = "Двойной клик — режим администратора";
+        nameEl.addEventListener("dblclick", function () {
+          setAdminMode(!chat.adminMode);
+        });
+      }
+
+      const timeEl = document.createElement("time");
+      timeEl.className = "chat__message-time";
+      applyMessageTime(timeEl, message.ts);
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.type = "button";
+      deleteBtn.className = "chat__delete";
+      deleteBtn.title = "Удалить сообщение";
+      deleteBtn.setAttribute("aria-label", "Удалить сообщение");
+      deleteBtn.textContent = "×";
+      deleteBtn.addEventListener("click", function () {
+        deleteMessage(key);
+      });
+
+      meta.append(nameEl, timeEl, deleteBtn);
+
+      const textEl = document.createElement("p");
+      textEl.className = "chat__message-text";
+      textEl.textContent = filterProfanity(message.text);
+
+      article.append(meta, textEl);
+      els.messages.appendChild(article);
+      chat.messageEls.set(key, article);
+      scrollToBottom();
+    }
+
+    function updateMessage(key, message) {
+      if (!message || typeof message.text !== "string") {
+        return;
+      }
+      const article = chat.messageEls.get(key);
+      if (!article) {
+        renderMessage(key, message);
+        return;
+      }
+      const textEl = article.querySelector(".chat__message-text");
+      if (textEl) {
+        textEl.textContent = filterProfanity(message.text);
+      }
+      const timeEl = article.querySelector(".chat__message-time");
+      if (timeEl) {
+        applyMessageTime(timeEl, message.ts);
+      }
+    }
+
+    function removeMessage(key) {
+      const article = chat.messageEls.get(key);
+      if (article) {
+        article.remove();
+      }
+      chat.messageEls.delete(key);
+    }
+
+    async function deleteMessage(key) {
+      if (chat.name !== ADMIN_NAME || !chat.adminMode) {
+        return;
+      }
+      if (chat.mode === "local") {
+        const messages = loadLocalMessages();
+        if (messages[key]) {
+          delete messages[key];
+          saveLocalMessages(messages);
+        }
+        removeMessage(key);
+        broadcastLocal("message-removed", { id: key });
+        setStatus("Сообщение удалено.", "info", 2500);
+        return;
+      }
+      if (!chat.messagesRoot) {
+        return;
+      }
+      try {
+        await chat.messagesRoot.child(key).remove();
+        setStatus("Сообщение удалено.", "info", 2500);
+      } catch (error) {
+        setStatus("Не удалось удалить сообщение. Проверьте правила Realtime Database.", "error");
+      }
+    }
+
+    function scrollToBottom() {
+      if (!els.messages) {
+        return;
+      }
+      requestAnimationFrame(function () {
+        els.messages.scrollTop = els.messages.scrollHeight;
+      });
+    }
+
+    function updateCounter() {
+      if (!els.counter || !els.input) {
+        return;
+      }
+      const length = els.input.value.length;
+      els.counter.textContent = String(length);
+      const counterWrap = els.counter.closest(".chat__counter");
+      if (counterWrap) {
+        counterWrap.classList.toggle("chat__counter--limit", length >= MAX_MESSAGE_LENGTH - 20);
+      }
+    }
+
+    function startCooldown() {
+      if (!els.send) {
+        return;
+      }
+      els.send.disabled = true;
+      const endAt = chat.lastSentAt + SEND_COOLDOWN_MS;
+      const tick = function () {
+        const remaining = endAt - Date.now();
+        if (remaining > 0) {
+          els.send.textContent = "Подождите " + Math.ceil(remaining / 1000) + " с";
+          chat.cooldownTimer = setTimeout(tick, 200);
+        } else {
+          stopCooldown();
+        }
+      };
+      tick();
+    }
+
+    function stopCooldown() {
+      if (chat.cooldownTimer) {
+        clearTimeout(chat.cooldownTimer);
+        chat.cooldownTimer = null;
+      }
+      if (els.send) {
+        els.send.disabled = false;
+        els.send.textContent = "Отправить";
+      }
+    }
+
+    async function handleSend(event) {
+      event.preventDefault();
+      if (!chat.name) {
+        showJoin();
+        return;
+      }
+      if (!chat.ready || (chat.mode === "firebase" && !chat.messagesRoot)) {
+        setStatus("Чат ещё подключается. Подождите пару секунд и попробуйте снова.", "error");
+        return;
+      }
+      if (!els.input) {
+        return;
+      }
+
+      const raw = els.input.value.trim();
+      if (!raw) {
+        els.input.focus();
+        return;
+      }
+      if (raw.length > MAX_MESSAGE_LENGTH) {
+        setStatus("Сообщение длиннее 500 символов. Сократите текст.", "error");
+        return;
+      }
+
+      const now = Date.now();
+      const wait = SEND_COOLDOWN_MS - (now - chat.lastSentAt);
+      if (wait > 0) {
+        setStatus("Не так быстро: следующее сообщение можно отправить через " + Math.ceil(wait / 1000) + " с.", "error");
+        return;
+      }
+
+      const text = filterProfanity(raw);
+      chat.lastSentAt = now;
+      startCooldown();
+      stopTyping();
+      els.input.value = "";
+      updateCounter();
+      setStatus("");
+
+      if (chat.mode === "local") {
+        const id = createMessageId();
+        const message = {
+          name: chat.name,
+          text: text,
+          ts: Date.now(),
+          uid: chat.uid
+        };
+        const messages = loadLocalMessages();
+        messages[id] = message;
+        pruneLocalMessages(messages);
+        saveLocalMessages(messages);
+        renderMessage(id, message);
+        broadcastLocal("message", { id: id, message: message });
+        return;
+      }
+
+      try {
+        await chat.messagesRoot.push({
+          name: chat.name,
+          text: text,
+          ts: getServerTimestamp(),
+          uid: chat.uid
+        });
+      } catch (error) {
+        chat.lastSentAt = 0;
+        stopCooldown();
+        els.input.value = raw;
+        updateCounter();
+        setStatus("Не удалось отправить сообщение. Проверьте интернет и правила Realtime Database.", "error", 0);
+      }
+    }
+
+    function bindChatEvents() {
+      if (els.join) {
+        els.join.addEventListener("submit", handleNameSubmit);
+      }
+      if (els.form) {
+        els.form.addEventListener("submit", handleSend);
+      }
+      if (els.input) {
+        els.input.addEventListener("input", function () {
+          updateCounter();
+          notifyTyping();
+        });
+        els.input.addEventListener("blur", stopTyping);
+        els.input.addEventListener("keydown", function (event) {
+          if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+            event.preventDefault();
+            if (typeof els.form.requestSubmit === "function") {
+              els.form.requestSubmit();
+            } else {
+              els.form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+            }
+          }
+        });
+      }
+      if (els.clear) {
+        els.clear.addEventListener("click", function () {
+          if (!els.input) {
+            return;
+          }
+          els.input.value = "";
+          updateCounter();
+          stopTyping();
+          els.input.focus();
+        });
+      }
+      if (els.changeName) {
+        els.changeName.addEventListener("click", handleChangeName);
+      }
+      if (els.currentName) {
+        els.currentName.addEventListener("dblclick", function () {
+          if (chat.name === ADMIN_NAME) {
+            setAdminMode(!chat.adminMode);
+          }
+        });
+      }
+      if (els.openSetup) {
+        els.openSetup.addEventListener("click", function () {
+          showSetup();
+        });
+      }
+      if (els.setupBack) {
+        els.setupBack.addEventListener("click", function () {
+          if (chat.name) {
+            showRoom();
+            if (chat.mode === "local") {
+              updateConnection(true);
+              refreshLocalPresence();
+              publishLocalPresence();
+            }
+          } else {
+            showJoin();
+          }
+        });
+      }
+      if (els.retry) {
+        els.retry.addEventListener("click", function () {
+          chat.configured = isFirebaseConfigured();
+          if (!chat.configured) {
+            showSetup("Конфиг Firebase пока не заполнен. Чат EVILOVV продолжает работать в локальном режиме — вставьте данные проекта evilovv в firebaseConfig в index.html.");
+            return;
+          }
+          if (chat.name) {
+            showRoom();
+          } else {
+            showJoin();
+          }
+          connectFirebase();
+        });
+      }
+    }
+
+    function initChat() {
+      collectEls();
+      chat.uid = createUid();
+      chat.configured = isFirebaseConfigured();
+      bindChatEvents();
+      updateCounter();
+      chat.typingTimer = window.setInterval(renderTyping, 1000);
+
+      const savedName = getStoredName();
+      if (savedName) {
+        chat.name = savedName;
+      }
+
+      setChatMode(chat.configured ? "firebase" : "local");
+
+      if (!chat.configured) {
+        startLocalMode();
+        if (chat.name) {
+          renderCurrentUser();
+          showRoom();
+        } else {
+          showJoin();
+        }
+        return;
+      }
+
+      if (chat.name) {
+        renderCurrentUser();
+        showRoom();
+      } else {
+        showJoin();
+      }
+      connectFirebase();
+    }
+
+    initChat();
+  </script>
+</body>
+</html>
